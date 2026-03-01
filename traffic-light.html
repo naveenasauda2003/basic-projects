@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Light Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .traffic-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 40px;
+            margin-bottom: 10px;
+        }
+
+        .traffic-light {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 30px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .traffic-light:hover {
+            transform: translateY(-5px);
+        }
+
+        .traffic-title {
+            color: white;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .lights {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .light {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #333;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            opacity: 0.5;
+        }
+
+        .light.active {
+            opacity: 1;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 30px currentColor;
+            transform: scale(1.05);
+        }
+
+        .light.red {
+            background: #ff4757;
+            color: #ff4757;
+        }
+
+        .light.red.active {
+            background: #ff6b7a;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 0 40px #ff4757;
+        }
+
+        .light.yellow {
+            background: #ffa502;
+            color: #ffa502;
+        }
+
+        .light.yellow.active {
+            background: #ffb733;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 0 40px #ffa502;
+        }
+
+        .light.green {
+            background: #2ed573;
+            color: #2ed573;
+        }
+
+        .light.green.active {
+            background: #58d68d;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 0 40px #2ed573;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 15px;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .controls-section {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-width: 600px
+        }
+
+        .controls-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: #2ed573;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #26de81;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 213, 115, 0.4);
+        }
+
+        .btn-warning {
+            background: #ffa502;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #ff8c00;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 165, 2, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid #ddd;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .mode-btn:hover {
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .traffic-container {
+                gap: 20px;
+            }
+
+            .light {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="">
+        <div class="header">
+            <h1>🚦 Traffic Light Management</h1>
+            <p>Control and manage traffic lights for multiple intersections</p>
+        </div>
+
+        <div class="traffic-container" id="trafficContainer">
+            <!-- Traffic lights will be generated here -->
+        </div>    
+        </div>
+        
+
+        <div class="controls-section">
+            <div class="controls-title">Control Panel</div>
+            
+            <div class="controls-title" style="font-size: 1em; margin-bottom: 10px;">Mode Selection</div>
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setMode('automatic')">Automatic</button>
+                <button class="mode-btn" onclick="setMode('manual')">Manual</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="startAllLights()">Start All</button>
+                <button class="btn-secondary" onclick="pauseAllLights()">Pause All</button>
+                <button class="btn-danger" onclick="resetAllLights()">Reset All</button>
+            </div>
+
+            <div class="controls-title" style="font-size: 1em; margin-bottom: 10px;">Traffic Path Control</div>
+            <div class="button-group">
+                <button class="btn-success" onclick="setTrafficPath('north-south')">North-South</button>
+                <button class="btn-success" onclick="setTrafficPath('east-west')">East-West</button>
+                <button class="btn-warning" onclick="setTrafficPath('all-directions')">All Directions</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Active Lights</div>
+                    <div class="stat-value" id="activeLights">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Cycles</div>
+                    <div class="stat-value" id="totalCycles">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Current Mode</div>
+                    <div class="stat-value" id="currentMode">Automatic</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Traffic Path</div>
+                    <div class="stat-value" id="trafficPath">N/A</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const config = {
+            intersections: ['North', 'South', 'East', 'West'],
+            timings: {
+                red: 5,
+                yellow: 2,
+                green: 5
+            },
+            sequence: ['red', 'green', 'yellow']
+        };
+
+        // State management
+        let state = {
+            mode: 'automatic',
+            isRunning: false,
+            currentLights: {},
+            timers: {},      // individual timers mostly unused now
+            pathTimer: null, // central path cycle timer
+            cycles: 0,
+            trafficPath: 'north-south',
+            phaseIndex: 0,   // index in the green-yellow-red sequence
+            currentGroup: 'ns' // for all-directions alternation
+        };
+
+        // Initialize traffic lights
+        function initializeTrafficLights() {
+            const container = document.getElementById('trafficContainer');
+            container.innerHTML = '';
+
+            config.intersections.forEach((intersection, index) => {
+                state.currentLights[intersection] = 'red';
+                state.timers[intersection] = null;
+
+                const trafficLight = document.createElement('div');
+                trafficLight.className = 'traffic-light';
+                trafficLight.id = `traffic-${intersection}`;
+
+                trafficLight.innerHTML = `
+                    <div class="traffic-title">${intersection}</div>
+                    <div class="lights">
+                        <div class="light red active" id="${intersection}-red"></div>
+                        <div class="light yellow" id="${intersection}-yellow"></div>
+                        <div class="light green" id="${intersection}-green"></div>
+                    </div>
+                    <div class="timer" id="timer-${intersection}">--</div>
+                    ${state.mode === 'manual' ? `
+                        <div class="button-group" style="margin-top: 15px; width: 100%;">
+                            <button class="btn-danger" onclick="setLight('${intersection}', 'red')" style="width: 100%; padding: 8px;">Red</button>
+                            <button class="btn-warning" onclick="setLight('${intersection}', 'yellow')" style="width: 100%; padding: 8px;">Yellow</button>
+                            <button class="btn-success" onclick="setLight('${intersection}', 'green')" style="width: 100%; padding: 8px;">Green</button>
+                        </div>
+                    ` : ''}
+                `;
+
+                container.appendChild(trafficLight);
+            });
+        }
+
+        // Set traffic light color
+        function setLight(intersection, color) {
+            // Clear all lights
+            document.getElementById(`${intersection}-red`).classList.remove('active');
+            document.getElementById(`${intersection}-yellow`).classList.remove('active');
+            document.getElementById(`${intersection}-green`).classList.remove('active');
+
+            // Set the active light
+            document.getElementById(`${intersection}-${color}`).classList.add('active');
+            state.currentLights[intersection] = color;
+
+            updateStats();
+        }
+
+        // Automatic light cycle for a single intersection (legacy/manual only)
+        function cycleLight(intersection) {
+            if (!state.isRunning) return;
+
+            const currentColor = state.currentLights[intersection];
+            const currentIndex = config.sequence.indexOf(currentColor);
+            const nextIndex = (currentIndex + 1) % config.sequence.length;
+            const nextColor = config.sequence[nextIndex];
+
+            setLight(intersection, nextColor);
+
+            const duration = config.timings[nextColor] * 1000;
+            const remainingTime = config.timings[nextColor];
+
+            // Start countdown
+            let timeLeft = remainingTime;
+            state.timers[intersection] = setInterval(() => {
+                document.getElementById(`timer-${intersection}`).textContent = timeLeft;
+                timeLeft--;
+
+                if (timeLeft < 0) {
+                    clearInterval(state.timers[intersection]);
+                    state.cycles++;
+                    updateStats();
+                    cycleLight(intersection);
+                }
+            }, 1000);
+
+            document.getElementById(`timer-${intersection}`).textContent = remainingTime;
+        }
+
+        // helper updates lights for a named group ('ns' or 'ew')
+        function updateGroupLights(group, color) {
+            const intersections = group === 'ns' ? ['North', 'South'] : ['East', 'West'];
+            intersections.forEach(i => setLight(i, color));
+        }
+
+        // core loop for traffic path cycles to avoid collisions
+        function runPathCycle() {
+            if (!state.isRunning) return;
+
+            // determine which group should be cycling
+            let group;
+            if (state.trafficPath === 'north-south') {
+                group = 'ns';
+            } else if (state.trafficPath === 'east-west') {
+                group = 'ew';
+            } else { // all-directions
+                group = state.currentGroup || 'ns';
+            }
+
+            const sequence = ['green', 'yellow', 'red'];
+            const color = sequence[state.phaseIndex];
+
+            // update current group and force other to red
+            updateGroupLights(group, color);
+            const other = group === 'ns' ? 'ew' : 'ns';
+            if (color !== 'red') {
+                updateGroupLights(other, 'red');
+            }
+
+            // prepare next iteration
+            let delay;
+            if (color === 'green') delay = config.timings.green * 1000;
+            else if (color === 'yellow') delay = config.timings.yellow * 1000;
+            else delay = config.timings.red * 1000;
+
+            state.phaseIndex++;
+            if (state.phaseIndex >= sequence.length) {
+                state.phaseIndex = 0;
+                if (state.trafficPath === 'all-directions') {
+                    state.currentGroup = other;
+                }
+            }
+
+            state.pathTimer = setTimeout(runPathCycle, delay);
+            updateStats();
+        }
+
+        // Start all lights with safety logic
+        function startAllLights() {
+            state.isRunning = true;
+            state.phaseIndex = 0;
+            state.currentGroup = 'ns';
+            initializeTrafficLights();
+            runPathCycle();
+        }
+
+        // Pause all lights
+        function pauseAllLights() {
+            state.isRunning = false;
+            clearTimeout(state.pathTimer);
+            config.intersections.forEach(intersection => {
+                clearInterval(state.timers[intersection]);
+                document.getElementById(`timer-${intersection}`).textContent = '--';
+            });
+            updateStats();
+        }
+
+        // Reset all lights
+        function resetAllLights() {
+            pauseAllLights();
+            state.cycles = 0;
+            state.phaseIndex = 0;
+            state.currentGroup = 'ns';
+            config.intersections.forEach(intersection => {
+                setLight(intersection, 'red');
+            });
+            updateStats();
+        }
+        // Set mode
+        function setMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            pauseAllLights();
+            initializeTrafficLights();
+            updateStats();
+        }
+
+        // Set traffic path
+        function setTrafficPath(path) {
+            state.trafficPath = path;
+            if (state.isRunning) {
+                resetAllLights();
+                startAllLights();
+            }
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const activeLights = config.intersections.filter(
+                i => state.currentLights[i] !== 'red'
+            ).length;
+
+            document.getElementById('activeLights').textContent = activeLights;
+            document.getElementById('totalCycles').textContent = state.cycles;
+            document.getElementById('currentMode').textContent = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+            
+            const pathMap = {
+                'north-south': 'N-S',
+                'east-west': 'E-W',
+                'all-directions': 'All'
+            };
+            document.getElementById('trafficPath').textContent = pathMap[state.trafficPath];
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initializeTrafficLights();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
